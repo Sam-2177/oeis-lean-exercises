@@ -1,56 +1,74 @@
-# OEIS Conjectures Proved in Lean 4
+# OEIS Conjectures Formally Proved in Lean 4
 
-Machine-verified proofs of two previously open conjectures from the [On-Line Encyclopedia of Integer Sequences (OEIS)](https://oeis.org/), formalized from scratch in **Lean 4.37.1** (core Lean only, **no Mathlib required**, **zero `sorry`**, and **standard axioms only**: `propext`, `Classical.choice`, `Quot.sound`).
+Machine-checked proofs of open conjectures from the [On-Line Encyclopedia of Integer Sequences (OEIS)](https://oeis.org/), verified from scratch in pure **Lean 4** (core library only — no Mathlib dependencies, zero `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` only).
 
-## Summary of Proved Conjectures
+## Verified Theorems
 
-| OEIS Sequence | Conjecture Author & Date | Statement | Lean 4 File & Main Theorem |
+| OEIS Sequence | Author & Date | Statement | Lean 4 File & Main Theorem |
 | :--- | :--- | :--- | :--- |
-| **[A030101](https://oeis.org/A030101)** | Velin Yanev (Sep 12, 2017) | `A030101(n) = 2*w(n) - 2*w(A053645(n)) - 1` for all `n > 0`, where `w = A264596` | `A030101.lean` (`velin_yanev_A030101_conjecture`) |
-| **[A063956](https://oeis.org/A063956)** | Velin Yanev (Feb 17, 2019) | `a(n*m) = a(n) + a(m) - a(gcd(n^2, m)) - a(gcd(n, m^2))` for all `n, m > 0` | `A063956.lean` (`velin_yanev_A063956_conjecture`) |
-
----
+| **[A030101](https://oeis.org/A030101)** | Velin Yanev (Sep 12, 2017) | `A030101(n) = 2*w(n) - 2*w(A053645(n)) - 1` for all `n > 0`, where `w = A264596` | [`A030101.lean`](A030101.lean) (`velin_yanev_A030101_conjecture`) |
+| **[A063956](https://oeis.org/A063956)** | Velin Yanev (Feb 17, 2019) | `a(n*m) = a(n) + a(m) - a(gcd(n^2, m)) - a(gcd(n, m^2))` for all `n, m > 0` | [`A063956.lean`](A063956.lean) (`velin_yanev_A063956_conjecture`) |
+| **[A258409](https://oeis.org/A258409)** | Gus Wiseman | `gcd { d - 1 : d | n } = gcd { d_{i+1} - d_i }` for all `n >= 1` | [`A258409.lean`](A258409.lean) (`gus_wiseman_A258409_conjecture`) |
+| **[A397606](https://oeis.org/A397606)** | OEIS A397606 (Jul 2026) | `a(2n) = 2^A005187(n)` and `a(2n+1) = max(1, a(2n)/2)` for all `n >= 0` | [`A397606.lean`](A397606.lean) (`oeis_A397606_even`, `oeis_A397606_odd`) |
 
 ## Proof Sketches
 
 ### 1. OEIS A030101 (Binary Reversal & Lexicographic Reversed-Binary Rank)
 
-Write any `n > 0` as `n = 2^m + r` with `m = ⌊log₂(n)⌋` and `r = A053645(n) < 2^m`. Under binary reversal padded to `m + 1` bits, each `k ∈ [0, 2^m)` maps to `2 * rev_m(k)`, while each `2^m + j` (`0 ≤ j ≤ r`) maps to `2 * rev_m(j) + 1`; in particular, `A030101(n) = 2 * rev_m(r) + 1`.
+Write any `n > 0` as `n = 2^k + r` with `k = floor(log_2 n)` and `r = A053645(n) < 2^k`. Under binary reversal padded to `k + 1` bits, each `x` in `[0, 2^k)` maps to `2*rev_k(x)`, while each `2^k + y` (`0 <= y <= r`) maps to `2*rev_k(y) + 1`; in particular, `A030101(n) = 2*rev_k(r) + 1`.
 
-Counting elements `k ∈ {0, ..., n - 1}` preceding `n` in reversed-binary lexicographic order:
-1. For `k ∈ [0, 2^m)`: `2 * rev_m(k) < 2 * rev_m(r) + 1` ⟺ `rev_m(k) ≤ rev_m(r)`. Since `rev_m` is an involution (bijection) on `[0, 2^m)`, there are exactly `rev_m(r) + 1` such values of `k`.
-2. For `k = 2^m + j` with `0 ≤ j < r`: `2 * rev_m(j) + 1 < 2 * rev_m(r) + 1` ⟺ `rev_m(j) < rev_m(r)`, which holds for exactly `w(r)` values of `j`.
+Counting elements `j` in `{0, ..., n - 1}` preceding `n` in reversed-binary lexicographic order:
 
-Combining both halves gives `w(n) = rev_m(r) + 1 + w(r)`, and multiplying by `2` yields:
+1. For `j` in `[0, 2^k)`: `2*rev_k(j) < 2*rev_k(r) + 1` iff `rev_k(j) <= rev_k(r)`. Since `rev_k` is a bijection on `[0, 2^k)`, there are exactly `rev_k(r) + 1` such values of `j`.
+2. For `j = 2^k + y` with `0 <= y < r`: `2*rev_k(y) + 1 < 2*rev_k(r) + 1` iff `rev_k(y) < rev_k(r)`, which holds for exactly `w(r)` values of `y`.
 
-```text
-A030101(n) = 2 * w(n) - 2 * w(A053645(n)) - 1
+Combining both halves gives `w(n) = rev_k(r) + 1 + w(r)`, and multiplying by 2 yields:
+
+```
+A030101(n) = 2*w(n) - 2*w(A053645(n)) - 1
 ```
 
 ### 2. OEIS A063956 (Sum of Unitary Prime Divisors)
 
-Recall that `a(x) = A063956(x)` is the sum of primes `p` such that `p ∣ x` and `p^2 ∤ x` (i.e., `v_p(x) = 1`). Fix any prime `p` and let `e = v_p(n)`, `f = v_p(m)`. Checking the contribution of `p` to `a(n*m) + a(gcd(n^2, m)) + a(gcd(n, m^2)) = a(n) + a(m)`:
-- If `e = 0` or `f = 0`: both `gcd` terms have `p`-adic valuation `0`, and both sides contribute `[e + f = 1] * p`.
-- If `e = f = 1`: LHS gives `0 + p + p`, RHS gives `p + p`.
-- If `e = 1, f ≥ 2` (or symmetrically `f = 1, e ≥ 2`): `v_p(gcd(n^2, m)) = min(2, f) = 2` and `v_p(gcd(n, m^2)) = min(1, 2f) = 1`, so both sides contribute `p`.
-- If `e ≥ 2` and `f ≥ 2`: all five terms have valuation `≥ 2` and contribute `0`.
+Recall that `a(n) = A063956(n)` is the sum of primes `p` such that `p | n` and `p^2` does not divide `n` (i.e., `v_p(n) = 1`). Fix any prime `p` and let `x = v_p(n)`, `y = v_p(m)`. Checking the contribution of `p` to `a(n*m) + a(gcd(n^2, m)) + a(gcd(n, m^2)) = a(n) + a(m)`:
 
-Summing over all primes `p ≤ n*m` proves the identity for all `n, m > 0`.
+- `x = 0` or `y = 0`: the `gcd` terms have valuation `0`, leaving `v_p(n*m) = x + y`, so both sides contribute the same amount (`p` if `x + y = 1`, else `0`).
+- `x = 1, y = 1`: `v_p(n*m) = 2`, while `min(2x, y) = 1` and `min(x, 2y) = 1`, so both sides contribute `2p`.
+- `x = 1, y >= 2`: `v_p(n*m) >= 3`, `min(2x, y) = 2`, and `min(x, 2y) = 1`, so both sides contribute `p`.
+- `x >= 2, y = 1`: symmetric to the previous case; both sides contribute `p`.
+- `x >= 2, y >= 2`: all five valuations are `>= 2`, so both sides contribute `0`.
 
----
+Summing over all primes `p` gives `a(n*m) = a(n) + a(m) - a(gcd(n^2, m)) - a(gcd(n, m^2))`.
 
-## Local Verification
+### 3. OEIS A258409 (GCD of Shifted Divisors vs. Consecutive Divisor Differences)
 
-Both files require only core Lean 4 (tested on **Lean 4.37.1**):
+Let `1 = d_1 < d_2 < ... < d_k = n` be the positive divisors of `n`. Any integer `g` dividing `d_i - 1` for all `i` also divides `(d_{i+1} - 1) - (d_i - 1) = d_{i+1} - d_i` for all `1 <= i < k`. Conversely, any `g` dividing all consecutive differences `d_{j+1} - d_j` divides the telescoping sum `Sum_{j=1..i-1} (d_{j+1} - d_j) = d_i - 1` for every `i`. Since `{ d_i - 1 }` and `{ d_{i+1} - d_i }` share the exact same set of common divisors, their greatest common divisors are equal. (In `A258409.lean`, this is proved generally for any non-decreasing list of natural numbers.)
+
+### 4. OEIS A397606 (2-adic Denominators of Legendre Polynomial Values `P_n(2)`)
+
+By definition, `a(n) = denominator(A069835(n) / 2^n)` where `A069835(n) = Sum_{k=0..n} C(n, k)^2 * 3^k = 2^n * P_n(2)`.
+
+1. **Formal Power Series Identity**: Expanding `((1 + X)(3 + X))^n = ((2 + X)^2 - 1)^n` in `Z[[X]]` and extracting the coefficient of `X^n` on both sides gives:
+   ```
+   A069835(n) = Sum_{k=0..floor(n/2)} (-1)^k * C(n, k) * C(2n - 2k, n) * 2^(n - 2k)
+   ```
+2. **Exact 2-adic Valuation**: Using Legendre's formula `v_2(m!) = m - s_2(m)` (where `s_2` is the binary digit sum) together with `k! * (n-k)! * (n-2k)! * C(n,k) * C(2n-2k,n) = (2n-2k)!`, the `s_2(2(n-k)) = s_2(n-k)` terms cancel identically, giving the exact 2-adic valuation of the `k`-th term:
+   ```
+   E(n, k) = (n - 2k) + s_2(k) + s_2(n - 2k)
+   ```
+3. **Unique Minimal Valuation**: By subadditivity of binary digit sum (`s_2(a) + s_2(b) >= s_2(a + b)`):
+   - For `n = 2m`: `E(2m, m) = s_2(m)`, whereas for all `k < m`, `E(2m, k) = 2(m - k) + s_2(k) + s_2(m - k) >= s_2(m) + 2`. Thus `v_2(A069835(2m)) = s_2(m)`, so `a(2m) = 2^(2m - s_2(m)) = 2^A005187(m)`.
+   - For `n = 2m + 1`: `E(2m+1, m) = s_2(m) + 2`, whereas for all `k < m`, `E(2m+1, k) >= s_2(m) + 4`. Thus `v_2(A069835(2m+1)) = s_2(m) + 2`, so `a(2m+1) = 2^max(0, 2m - s_2(m) - 1) = max(1, a(2m) / 2)`.
+
+## How to Verify Locally
+
+Requires any recent Lean 4 toolchain (tested on **Lean 4.37.1**):
 
 ```bash
 lean A030101.lean
 lean A063956.lean
+lean A258409.lean
+lean A397606.lean
 ```
 
-Expected output:
-
-```text
-'velin_yanev_A030101_conjecture' depends on axioms: [propext, Classical.choice, Quot.sound]
-'velin_yanev_A063956_conjecture' depends on axioms: [propext, Classical.choice, Quot.sound]
-```
+Each file compiles with exit code `0`, zero warnings, zero `sorry`, and prints its exact axiom footprint via `#print axioms`.
