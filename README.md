@@ -6,31 +6,36 @@ Machine-verified proofs of two previously open conjectures from the [On-Line Enc
 
 | OEIS Sequence | Conjecture Author & Date | Statement | Lean 4 File & Main Theorem |
 | :--- | :--- | :--- | :--- |
-| **[A030101](https://oeis.org/A030101)** | Velin Yanev (Sep 12, 2017) | $\mathrm{A030101}(n) = 2w(n) - 2w(\mathrm{A053645}(n)) - 1$ for all $n > 0$, where $w = \mathrm{A264596}$ | `A030101.lean` (`velin_yanev_A030101_conjecture`) |
-| **[A063956](https://oeis.org/A063956)** | Velin Yanev (Feb 17, 2019) | $a(nm) = a(n) + a(m) - a(\gcd(n^2, m)) - a(\gcd(n, m^2))$ for all $n, m > 0$ | `A063956.lean` (`velin_yanev_A063956_conjecture`) |
+| **[A030101](https://oeis.org/A030101)** | Velin Yanev (Sep 12, 2017) | `A030101(n) = 2*w(n) - 2*w(A053645(n)) - 1` for all `n > 0`, where `w = A264596` | `A030101.lean` (`velin_yanev_A030101_conjecture`) |
+| **[A063956](https://oeis.org/A063956)** | Velin Yanev (Feb 17, 2019) | `a(n*m) = a(n) + a(m) - a(gcd(n^2, m)) - a(gcd(n, m^2))` for all `n, m > 0` | `A063956.lean` (`velin_yanev_A063956_conjecture`) |
 
 ---
 
 ## Proof Sketches
 
 ### 1. OEIS A030101 (Binary Reversal & Lexicographic Reversed-Binary Rank)
-Write any $n > 0$ as $n = 2^m + r$ with $m = \lfloor \log_2 n \rfloor$ and $r = \mathrm{A053645}(n) < 2^m$. Under binary reversal padded to $m+1$ bits, each $k \in [0, 2^m)$ maps to $2\,\mathrm{rev}_m(k)$, while each $2^m + j$ ($0 \le j \le r$) maps to $2\,\mathrm{rev}_m(j) + 1$; in particular, $\mathrm{A030101}(n) = 2\,\mathrm{rev}_m(r) + 1$.
 
-Counting elements $k \in \{0, \dots, n - 1\}$ preceding $n$ in reversed-binary lexicographic order:
-1. For $k \in [0, 2^m)$: $2\,\mathrm{rev}_m(k) < 2\,\mathrm{rev}_m(r) + 1 \iff \mathrm{rev}_m(k) \le \mathrm{rev}_m(r)$. Since $\mathrm{rev}_m$ is an involution (bijection) on $[0, 2^m)$, there are exactly $\mathrm{rev}_m(r) + 1$ such values of $k$.
-2. For $k = 2^m + j$ with $0 \le j < r$: $2\,\mathrm{rev}_m(j) + 1 < 2\,\mathrm{rev}_m(r) + 1 \iff \mathrm{rev}_m(j) < \mathrm{rev}_m(r)$, which holds for exactly $w(r)$ values of $j$.
+Write any `n > 0` as `n = 2^m + r` with `m = ⌊log₂(n)⌋` and `r = A053645(n) < 2^m`. Under binary reversal padded to `m + 1` bits, each `k ∈ [0, 2^m)` maps to `2 * rev_m(k)`, while each `2^m + j` (`0 ≤ j ≤ r`) maps to `2 * rev_m(j) + 1`; in particular, `A030101(n) = 2 * rev_m(r) + 1`.
 
-Combining both halves gives $w(n) = \mathrm{rev}_m(r) + 1 + w(r)$, and multiplying by $2$ yields:
-$$\mathrm{A030101}(n) = 2w(n) - 2w(\mathrm{A053645}(n)) - 1.$$
+Counting elements `k ∈ {0, ..., n - 1}` preceding `n` in reversed-binary lexicographic order:
+1. For `k ∈ [0, 2^m)`: `2 * rev_m(k) < 2 * rev_m(r) + 1` ⟺ `rev_m(k) ≤ rev_m(r)`. Since `rev_m` is an involution (bijection) on `[0, 2^m)`, there are exactly `rev_m(r) + 1` such values of `k`.
+2. For `k = 2^m + j` with `0 ≤ j < r`: `2 * rev_m(j) + 1 < 2 * rev_m(r) + 1` ⟺ `rev_m(j) < rev_m(r)`, which holds for exactly `w(r)` values of `j`.
+
+Combining both halves gives `w(n) = rev_m(r) + 1 + w(r)`, and multiplying by `2` yields:
+
+```text
+A030101(n) = 2 * w(n) - 2 * w(A053645(n)) - 1
+```
 
 ### 2. OEIS A063956 (Sum of Unitary Prime Divisors)
-Recall that $a(x) = \mathrm{A063956}(x)$ is the sum of primes $p$ such that $p \mid x$ and $p^2 \nmid x$ (i.e., $v_p(x) = 1$). Fix any prime $p$ and let $e = v_p(n), f = v_p(m)$. Checking the contribution of $p$ to $a(nm) + a(\gcd(n^2, m)) + a(\gcd(n, m^2)) = a(n) + a(m)$:
-- If $e = 0$ or $f = 0$: both $\gcd$ terms have $p$-adic valuation $0$, and both sides contribute $[e + f = 1] \cdot p$.
-- If $e = f = 1$: LHS gives $0 + p + p$, RHS gives $p + p$.
-- If $e = 1, f \ge 2$ (or symmetrically $f = 1, e \ge 2$): $v_p(\gcd(n^2, m)) = \min(2, f) = 2$ and $v_p(\gcd(n, m^2)) = \min(1, 2f) = 1$, so both sides contribute $p$.
-- If $e \ge 2$ and $f \ge 2$: all five terms have valuation $\ge 2$ and contribute $0$.
 
-Summing over all primes $p \le nm$ proves the identity for all $n, m > 0$.
+Recall that `a(x) = A063956(x)` is the sum of primes `p` such that `p ∣ x` and `p^2 ∤ x` (i.e., `v_p(x) = 1`). Fix any prime `p` and let `e = v_p(n)`, `f = v_p(m)`. Checking the contribution of `p` to `a(n*m) + a(gcd(n^2, m)) + a(gcd(n, m^2)) = a(n) + a(m)`:
+- If `e = 0` or `f = 0`: both `gcd` terms have `p`-adic valuation `0`, and both sides contribute `[e + f = 1] * p`.
+- If `e = f = 1`: LHS gives `0 + p + p`, RHS gives `p + p`.
+- If `e = 1, f ≥ 2` (or symmetrically `f = 1, e ≥ 2`): `v_p(gcd(n^2, m)) = min(2, f) = 2` and `v_p(gcd(n, m^2)) = min(1, 2f) = 1`, so both sides contribute `p`.
+- If `e ≥ 2` and `f ≥ 2`: all five terms have valuation `≥ 2` and contribute `0`.
+
+Summing over all primes `p ≤ n*m` proves the identity for all `n, m > 0`.
 
 ---
 
