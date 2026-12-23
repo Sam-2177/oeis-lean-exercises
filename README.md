@@ -1,15 +1,17 @@
-# OEIS Conjectures Formally Proved in Lean 4
+# Lean 4 Formalization Exercises: Elementary OEIS Conjectures
 
-Machine-checked proofs of open conjectures from the [On-Line Encyclopedia of Integer Sequences (OEIS)](https://oeis.org/), verified from scratch in pure **Lean 4** (core library only — no Mathlib dependencies, zero `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` only).
+A collection of Lean 4 formalization exercises covering elementary statements listed as `Conjecture` on the [On-Line Encyclopedia of Integer Sequences (OEIS)](https://oeis.org/). Each proof is written from scratch in pure **Lean 4** (core library only — no Mathlib dependencies, zero `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` only).
 
-## Verified Theorems
+> **Scope note:** Mathematically, these are elementary number-theory / combinatorics exercises (roughly Olympiad to undergraduate level) that happened to be marked as unproved on OEIS. In particular, the mathematical result behind **A397606** was already proved prior to its OEIS entry by M. A. Alekseyev, T. Amdeberhan, J. Shallit, and I. Vukusic ([arXiv:2505.08935](https://arxiv.org/abs/2505.08935), *Res. Number Theory* 12:52, 2026); `A397606.lean` is an independent Lean 4 formalization of that result.
 
-| OEIS Sequence | Author & Date | Statement | Lean 4 File & Main Theorem |
+## Formalized Exercises
+
+| OEIS Sequence | Source & Status Note | Statement | Lean 4 File & Main Theorem |
 | :--- | :--- | :--- | :--- |
 | **[A030101](https://oeis.org/A030101)** | Velin Yanev (Sep 12, 2017) | `A030101(n) = 2*w(n) - 2*w(A053645(n)) - 1` for all `n > 0`, where `w = A264596` | [`A030101.lean`](A030101.lean) (`velin_yanev_A030101_conjecture`) |
 | **[A063956](https://oeis.org/A063956)** | Velin Yanev (Feb 17, 2019) | `a(n*m) = a(n) + a(m) - a(gcd(n^2, m)) - a(gcd(n, m^2))` for all `n, m > 0` | [`A063956.lean`](A063956.lean) (`velin_yanev_A063956_conjecture`) |
 | **[A258409](https://oeis.org/A258409)** | Gus Wiseman | `gcd { d - 1 : d divides n } = gcd { d_{i+1} - d_i }` for all `n >= 1` | [`A258409.lean`](A258409.lean) (`gus_wiseman_A258409_conjecture`) |
-| **[A397606](https://oeis.org/A397606)** | OEIS A397606 (Jul 2026) | `a(2n) = 2^A005187(n)` and `a(2n+1) = max(1, a(2n)/2)` for all `n >= 0` | [`A397606.lean`](A397606.lean) (`oeis_A397606_even`, `oeis_A397606_odd`) |
+| **[A397606](https://oeis.org/A397606)** | OEIS A397606 (Jul 2026); proved in [Alekseyev et al., 2025/2026](https://arxiv.org/abs/2505.08935) | `a(2n) = 2^A005187(n)` and `a(2n+1) = max(1, a(2n)/2)` for all `n >= 0` | [`A397606.lean`](A397606.lean) (`oeis_A397606_even`, `oeis_A397606_odd`) |
 
 ## Proof Sketches
 
@@ -45,6 +47,8 @@ Summing over all primes `p` gives `a(n*m) = a(n) + a(m) - a(gcd(n^2, m)) - a(gcd
 Let `1 = d_1 < d_2 < ... < d_k = n` be the positive divisors of `n`. Any integer `g` dividing `d_i - 1` for all `i` also divides `(d_{i+1} - 1) - (d_i - 1) = d_{i+1} - d_i` for all `1 <= i < k`. Conversely, any `g` dividing all consecutive differences `d_{j+1} - d_j` divides the telescoping sum `Sum_{j=1..i-1} (d_{j+1} - d_j) = d_i - 1` for every `i`. Since `{ d_i - 1 }` and `{ d_{i+1} - d_i }` share the exact same set of common divisors, their greatest common divisors are equal. (In `A258409.lean`, this is proved generally for any non-decreasing list of natural numbers.)
 
 ### 4. OEIS A397606 (2-adic Denominators of Legendre Polynomial Values `P_n(2)`)
+
+*Prior literature:* The equivalent valuation identity `v_2(P_n(2)) = (n mod 2) - v_2(n!)` was proved in M. A. Alekseyev, T. Amdeberhan, J. Shallit, and I. Vukusic, *"On the p-adic valuations of values of Legendre polynomials"*, [arXiv:2505.08935](https://arxiv.org/abs/2505.08935) (May 2025), published in *Research in Number Theory* **12**(2), Art. 52 (May 2026). Below is the self-contained proof formalized in `A397606.lean`.
 
 By definition, `a(n) = denominator(A069835(n) / 2^n)` where `A069835(n) = Sum_{k=0..n} C(n, k)^2 * 3^k = 2^n * P_n(2)`.
 
