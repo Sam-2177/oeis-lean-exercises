@@ -8,7 +8,7 @@ Machine-checked proofs of open conjectures from the [On-Line Encyclopedia of Int
 | :--- | :--- | :--- | :--- |
 | **[A030101](https://oeis.org/A030101)** | Velin Yanev (Sep 12, 2017) | `A030101(n) = 2*w(n) - 2*w(A053645(n)) - 1` for all `n > 0`, where `w = A264596` | [`A030101.lean`](A030101.lean) (`velin_yanev_A030101_conjecture`) |
 | **[A063956](https://oeis.org/A063956)** | Velin Yanev (Feb 17, 2019) | `a(n*m) = a(n) + a(m) - a(gcd(n^2, m)) - a(gcd(n, m^2))` for all `n, m > 0` | [`A063956.lean`](A063956.lean) (`velin_yanev_A063956_conjecture`) |
-| **[A258409](https://oeis.org/A258409)** | Gus Wiseman | `gcd { d - 1 : d | n } = gcd { d_{i+1} - d_i }` for all `n >= 1` | [`A258409.lean`](A258409.lean) (`gus_wiseman_A258409_conjecture`) |
+| **[A258409](https://oeis.org/A258409)** | Gus Wiseman | `gcd { d - 1 : d divides n } = gcd { d_{i+1} - d_i }` for all `n >= 1` | [`A258409.lean`](A258409.lean) (`gus_wiseman_A258409_conjecture`) |
 | **[A397606](https://oeis.org/A397606)** | OEIS A397606 (Jul 2026) | `a(2n) = 2^A005187(n)` and `a(2n+1) = max(1, a(2n)/2)` for all `n >= 0` | [`A397606.lean`](A397606.lean) (`oeis_A397606_even`, `oeis_A397606_odd`) |
 
 ## Proof Sketches
